@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Plan 1 Millón</title>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#eef2f6;color:#17202a;padding:16px}
+  .card{max-width:650px;margin:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  h1{margin:0;font-size:27px}
+  .sub{color:#637184;margin:5px 0 16px}
+  .tabs{display:flex;gap:8px}
+  .tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:#e2e8f0;font-weight:bold;cursor:pointer}
+  .tabs button.activo{background:#16a34a;color:#fff}
+  .seccion{display:none;margin-top:18px}
+  .seccion.activa{display:block}
+  label{display:block;margin-top:14px;font-weight:bold}
+  input,select{width:100%;padding:12px;margin-top:6px;border:2px solid #dbe2ea;border-radius:10px;font-size:16px}
+  .btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn.azul{background:#2563eb}.btn.rojo{background:#dc2626}
+  .caja{background:#ecfdf5;border-radius:14px;padding:16px;margin-top:16px}
+  .big{font-size:32px;font-weight:bold;color:#15803d}
+  .bar{height:16px;background:#dbe2ea;border-radius:99px;overflow:hidden;margin:12px 0}
+  .fill{height:100%;width:0;background:#22c55e;transition:width .4s}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .mini{background:#fff;border-radius:10px;padding:11px}
+  .mini span{display:block;color:#64748b;font-size:13px}.mini strong{font-size:17px}
+  .item{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border-radius:10px;padding:10px;margin-top:8px}
+  .item small{color:#64748b;display:block}
+  .x{border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:bold}
+  .total{font-size:20px;font-weight:bold;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>💰 Mi Plan al Millón</h1>
+  <p class="sub">Meta, gastos y ahorro en un solo lugar.</p>
+
+  <div class="tabs">
+    <button id="tab1" class="activo" onclick="ver('meta')">🎯 Meta</button>
+    <button id="tab2" onclick="ver('gastos')">🧾 Gastos</button>
+    <button id="tab3" onclick="ver('ahorro')">🏦 Ahorro</button>
+  </div>
+
+  <!-- META -->
+  <div id="meta" class="seccion activa">
+    <label>Meta total ($)</label>
+    <input id="metaTotal" type="number" value="1000000">
+    <label>¿Cuánto puedes ahorrar al mes? ($)</label>
+    <input id="mensual" type="number" value="5000">
+    <label>Rendimiento anual % (opcional)</label>
+    <input id="tasa" type="number" value="9">
+    <button class="btn" onclick="calcularMeta()">Calcular mi plan</button>
+    <div class="caja" id="resMeta" style="display:none">
+      <div class="big" id="mesesMeta"></div>
+      <div id="fechaMeta"></div>
+      <div class="bar"><div class="fill" id="barraMeta"></div></div>
+      <div id="pctMeta"></div>
+      <div class="grid">
+        <div class="mini"><span>Ya tienes</span><strong id="tienesMeta"></strong></div>
+        <div class="mini"><span>Te falta</span><strong id="faltaMeta"></strong></div>
+        <div class="mini"><span>Intereses ganados</span><strong id="interesMeta"></strong></div>
+        <div class="mini"><span>Total final</span><strong id="totalMeta"></strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GASTOS -->
+  <div id="gastos" class="seccion">
+    <label>¿En qué gastaste?</label>
+    <input id="descGasto" type="text" placeholder="Ej: Comida, gasolina, renta">
+    <label>Categoría</label>
+    <select id="catGasto">
+      <option>Comida</option><option>Transporte</option><option>Casa / Renta</option>
+      <option>Escuela</option><option>Carro</option><option>Servicios</option>
+      <option>Salud</option><option>Diversión</option><option>Otro</option>
+    </select>
+    <label>Monto ($)</label>
+    <input id="montoGasto" type="number" placeholder="Ej: 500">
+    <button class="btn azul" onclick="agregarGasto()">Agregar gasto</button>
+    <div class="total" id="totalGastos">Total gastado: $0</div>
+    <div id="listaGastos"></div>
+    <button class="btn rojo" onclick="borrarGastos()">Borrar todos los gastos</button>
+  </div>
+
+  <!-- AHORRO -->
+  <div id="ahorro" class="seccion">
+    <label>Agregar saldo a ahorrar ($)</label>
+    <input id="montoAhorro" type="number" placeholder="Ej: 2000">
+    <label>Nota (opcional)</label>
+    <input id="notaAhorro" type="text" placeholder="Ej: Quincena, venta, aguinaldo">
+    <button class="btn" onclick="agregarAhorro()">Sumar a mi ahorro</button>
+    <div class="caja">
+      <div>Llevas ahorrado:</div>
+      <div class="big" id="ahorradoTotal">$0</div>
+      <div class="bar"><div class="fill" id="barraAhorro"></div></div>
+      <div id="pctAhorro">0% de tu meta de $1,000,000</div>
+      <div class="grid">
+        <div class="mini"><span>Te falta</span><strong id="faltaAhorro"></strong></div>
+        <div class="mini"><span>Meta</span><strong id="metaAhorroTexto"></strong></div>
+      </div>
+    </div>
+    <div id="listaAhorro"></div>
+  </div>
+</div>
+
+<script>
+let gastos = JSON.parse(localStorage.getItem("gastos") || "[]");
+let ahorros = JSON.parse(localStorage.getItem("ahorros") || "[]");
+const fmt = n => "$" + Number(n).toLocaleString("es-MX", {maximumFractionDigits:0});
+
+function ver(id){
+  document.querySelectorAll(".seccion").forEach(s=>s.classList.remove("activa"));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("activo"));
+  document.getElementById(id).classList.add("activa");
+  if(id=="meta") document.getElementById("tab1").classList.add("activo");
+  if(id=="gastos") document.getElementById("tab2").classList.add("activo");
+  if(id=="ahorro") document.getElementById("tab3").classList.add("activo");
+}
+
+function totalAhorrado(){ return ahorros.reduce((a,b)=>a+b.monto,0); }
+
+function calcularMeta(){
+  const meta = Number(document.getElementById("metaTotal").value || 0);
+  const mensual = Number(document.getElementById("mensual").value || 0);
+  const tasa = Number(document.getElementById("tasa").value || 0) / 100 / 12;
+  let saldo = totalAhorrado();
+  let meses = 0, intereses = 0;
+  const inicio = saldo;
+  while(saldo < meta && meses < 600){
+    const i = saldo * tasa;
+    intereses += i;
+    saldo += i + mensual;
+    meses++;
+  }
+  const fecha = new Date(); fecha.setMonth(fecha.getMonth() + meses);
+  document.getElementById("resMeta").style.display = "block";
+  document.getElementById("mesesMeta").textContent = meses + " meses";
+  document.getElementById("fechaMeta").textContent = "Llegarías en: " + fecha.toLocaleDateString("es-MX",{month:"long",year:"numeric"});
+  document.getElementById("barraMeta").style.width = Math.min(100, inicio/meta*100) + "%";
+  document.getElementById("pctMeta").textContent = "Ya llevas el " + Math.round(inicio/meta*100) + "%";
+  document.getElementById("tienesMeta").textContent = fmt(inicio);
+  document.getElementById("faltaMeta").textContent = fmt(Math.max(0, meta-inicio));
+  document.getElementById("interesMeta").textContent = fmt(intereses);
+  document.getElementById("totalMeta").textContent = fmt(saldo);
+  actualizarAhorro();
+}
+
+function agregarGasto(){
+  const desc = document.getElementById("descGasto").value.trim();
+  const cat = document.getElementById("catGasto").value;
+  const monto = Number(document.getElementById("montoGasto").value || 0);
+  if(!desc || monto <= 0){ alert("Pon qué gastaste y el monto"); return; }
+  gastos.push({desc, cat, monto, fecha:new Date().toLocaleDateString("es-MX")});
+  localStorage.setItem("gastos", JSON.stringify(gastos));
+  document.getElementById("descGasto").value=""; document.getElementById("montoGasto").value="";
+  mostrarGastos();
+}
+function mostrarGastos(){
+  const total = gastos.reduce((a,b)=>a+b.monto,0);
+  document.getElementById("totalGastos").textContent = "Total gastado: " + fmt(total);
+  document.getElementById("listaGastos").innerHTML = gastos.map((g,i)=>`
+    <div class="item"><div><b>${g.desc}</b><small>${g.cat} • ${g.fecha}</small></div><div><b>${fmt(g.monto)}</b> <button class="x" onclick="quitarGasto(${i})">X</button></div></div>
+  `).join("");
+}
+function quitarGasto(i){ gastos.splice(i,1); localStorage.setItem("gastos",JSON.stringify(gastos)); mostrarGastos(); }
+function borrarGastos(){ if(confirm("¿Borrar todos los gastos?")){ gastos=[]; localStorage.removeItem("gastos"); mostrarGastos(); } }
+
+function agregarAhorro(){
+  const monto = Number(document.getElementById("montoAhorro").value || 0);
+  const nota = document.getElementById("notaAhorro").value.trim() || "Aporte";
+  if(monto <= 0){ alert("Pon cuánto vas a sumar"); return; }
+  ahorros.push({monto, nota, fecha:new Date().toLocaleDateString("es-MX")});
+  localStorage.setItem("ahorros", JSON.stringify(ahorros));
+  document.getElementById("montoAhorro").value=""; document.getElementById("notaAhorro").value="";
+  actualizarAhorro();
+}
+function actualizarAhorro(){
+  const meta = Number(document.getElementById("metaTotal").value || 1000000);
+  const total = totalAhorrado();
+  const pct = Math.min(100, total/meta*100);
+  document.getElementById("ahorradoTotal").textContent = fmt(total);
+  document.getElementById("barraAhorro").style.width = pct + "%";
+  document.getElementById("pctAhorro").textContent = Math.round(pct) + "% de tu meta de " + fmt(meta);
+  document.getElementById("faltaAhorro").textContent = fmt(Math.max(0, meta-total));
+  document.getElementById("metaAhorroTexto").textContent = fmt(meta);
+  document.getElementById("listaAhorro").innerHTML = ahorros.slice().reverse().map(a=>`
+    <div class="item"><div><b>+ ${fmt(a.monto)}</b><small>${a.nota} • ${a.fecha}</small></div></div>
+  `).join("");
+}
+mostrarGastos();
+actualizarAhorro();
+</script>
+</body>
+</html>
